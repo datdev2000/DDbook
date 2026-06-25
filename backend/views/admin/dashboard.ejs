@@ -1,0 +1,91 @@
+<main class="flex-1 overflow-y-auto p-6 space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold text-[#4a3b32]">Tổng Quan Hệ Thống</h1>
+        <p className="text-sm text-gray-500">Dữ liệu kết xuất trực tiếp Server-Side Rendering (SSR).</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white p-5 rounded-xl border-l-4 border-blue-500 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Lượt truy cập hôm nay</span>
+            <div class="flex items-baseline justify-between mt-2">
+                <span class="text-2xl font-bold text-gray-800">
+                    <%= stats.traffic %>
+                </span>
+                <span class="text-xs font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">+14%</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border-l-4 border-[#10b981] shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Lượt máy đọc TTS</span>
+            <div class="flex items-baseline justify-between mt-2">
+                <span class="text-2xl font-bold text-gray-800">
+                    <%= stats.ttsViews %>
+                </span>
+                <span class="text-xs font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">+8%</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border-l-4 border-amber-500 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Truyện mới tự động cào</span>
+            <div class="flex items-baseline justify-between mt-2">
+                <span class="text-2xl font-bold text-gray-800">
+                    <%= stats.crawlerStories %>
+                </span>
+                <span class="text-xs font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">Cron Jobs</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border-l-4 border-purple-500 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Ước tính doanh thu VIP</span>
+            <div class="flex items-baseline justify-between mt-2">
+                <span class="text-2xl font-bold text-gray-800">
+                    <%= stats.revenue %>
+                </span>
+                <span class="text-xs font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">+22%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm p-5 border border-gray-100">
+            <h3 class="text-gray-700 font-bold mb-4 flex items-center gap-2">
+                🔥 Top Truyện Audio Nghe Nhiều Nhất
+            </h3>
+            <div class="divide-y divide-gray-100">
+                <% topStories.forEach(story=> { %>
+                    <div class="py-3 flex justify-between items-center hover:bg-gray-50 px-2 rounded transition">
+                        <div>
+                            <h4 class="font-semibold text-gray-800 text-sm">
+                                <%= story.title %>
+                            </h4>
+                            <p class="text-xs text-gray-400">
+                                <%= story.author %> • <span class="text-emerald-600 font-medium">
+                                        <%= story.type %>
+                                    </span>
+                            </p>
+                        </div>
+                        <span class="text-sm font-bold text-gray-600">
+                            <%= story.views %> lượt
+                        </span>
+                    </div>
+                    <% }); %>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-100">
+            <h3 class="text-gray-700 font-bold mb-4 flex items-center gap-2">
+                🤖 Công cụ Crawler & Tự Động Hóa
+            </h3>
+            <div class="space-y-4">
+                <div class="p-3 bg-green-50 text-green-800 border border-green-100 rounded-lg text-xs">
+                    <p class="font-bold">● Nguồn Truyện YY (Spider-01)</p>
+                    <p class="mt-1 text-green-700/80">Hoạt động tốt. Đã cào ngầm tự động qua Cron Job 12 phút trước.</p>
+                </div>
+                <div class="p-3 bg-green-50 text-green-800 border border-green-100 rounded-lg text-xs">
+                    <p class="font-bold">● Nguồn Mê Truyện Chữ (Spider-02)</p>
+                    <p class="mt-1 text-green-700/80">Đang chờ lệnh ngầm từ máy chủ Node.js Backend.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

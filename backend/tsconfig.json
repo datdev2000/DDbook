@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "es2022",                      // Hoặc phiên bản ES bạn đang dùng
+    "module": "node16",                      // <-- Sửa dòng này
+    "moduleResolution": "node16",            // <-- Dòng này giữ nguyên từ bước trước
+    
+    "esModuleInterop": true,                 // Rất quan trọng để import mượt mà giữa ES và CommonJS
+    "strict": true,
+    "skipLibCheck": true                     // Bỏ qua kiểm tra lỗi trong các thư viện node_modules
+  }
+}

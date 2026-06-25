@@ -1,0 +1,191 @@
+<%# views/admin/chapters/index.ejs %>
+<div class="space-y-6">
+
+  <%# ── Header ── %>
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+    <div>
+      <a href="/stories" class="text-sm text-slate-400 hover:text-slate-600 transition flex items-center gap-1 mb-1">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Danh sách truyện
+      </a>
+      <h1 class="text-2xl font-bold text-slate-900"><%= story.title %></h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Tổng <strong><%= pagination.total %></strong> chương
+      </p>
+    </div>
+    <a href="/stories/<%= story._id %>/chapters/new"
+      class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl transition shadow-sm flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Thêm chương mới
+    </a>
+  </div>
+
+  <%# ── Bảng ── %>
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-100 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+            <th class="p-4 pl-6 w-20">Chương</th>
+            <th class="p-4">Tiêu đề</th>
+            <th class="p-4 text-center">Số từ</th>
+            <th class="p-4 text-center">Lượt xem</th>
+            <th class="p-4 text-center">VIP</th>
+            <th class="p-4">Ngày tạo</th>
+            <th class="p-4 pr-6 text-right">Hành động</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+          <% if (chapters && chapters.length > 0) { %>
+            <% chapters.forEach(chapter => { %>
+              <tr id="chapter-row-<%= chapter._id %>" class="hover:bg-slate-50/80 transition"
+                  data-id="<%= chapter._id %>"
+                  data-number="<%= chapter.chapterNumber %>"
+                  data-isvip="<%= chapter.isVipOnly %>">
+                <td class="p-4 pl-6 font-mono font-semibold text-slate-500 text-center">
+                  <%= chapter.chapterNumber %>
+                </td>
+                <td class="p-4 font-medium text-slate-900">
+                  <%= chapter.title %>
+                </td>
+                <td class="p-4 text-center font-mono text-slate-500 text-xs">
+                  <%= chapter.wordCount?.toLocaleString('vi-VN') ?? 0 %> từ
+                </td>
+                <td class="p-4 text-center font-mono text-slate-500">
+                  <%= chapter.views?.toLocaleString('vi-VN') ?? 0 %>
+                </td>
+                <td class="p-4 text-center">
+                  <% if (chapter.isVipOnly) { %>
+                    <span class="px-2 py-0.5 bg-amber-50 text-amber-700 text-xs font-semibold rounded-full border border-amber-200">VIP</span>
+                  <% } else { %>
+                    <span class="text-slate-300 text-xs">—</span>
+                  <% } %>
+                </td>
+                <td class="p-4 text-slate-400 text-xs">
+                  <%= new Date(chapter.createdAt).toLocaleDateString('vi-VN') %>
+                </td>
+                <td class="p-4 pr-6 text-right space-x-3">
+                  <button onclick="openReorderModal('<%= chapter._id %>', '<%= chapter.chapterNumber %>')"
+                    class="text-slate-400 hover:text-slate-700 font-medium transition text-xs"
+                    title="Đổi thứ tự">↕</button>
+                  <a href="/stories/<%= story._id %>/chapters/<%= chapter._id %>/edit"
+                    class="text-blue-600 hover:text-blue-800 font-medium transition">Sửa</a>
+                  <button onclick="deleteChapter('<%= chapter._id %>', '<%= chapter.chapterNumber %>')"
+                    class="text-rose-600 hover:text-rose-800 font-medium transition">Xóa</button>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="7" class="p-12 text-center text-slate-400">
+                Chưa có chương nào.
+                <a href="/stories/<%= story._id %>/chapters/new" class="text-emerald-600 underline ml-1">Thêm ngay?</a>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <%# ── Phân trang ── %>
+    <% if (pagination.totalPages > 1) { %>
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between text-sm text-slate-600">
+        <span>Trang <strong><%= pagination.currentPage %></strong> / <%= pagination.totalPages %></span>
+        <div class="flex gap-2">
+          <% if (pagination.currentPage > 1) { %>
+            <a href="?page=<%= pagination.currentPage - 1 %>" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg transition">← Trước</a>
+          <% } %>
+          <% if (pagination.currentPage < pagination.totalPages) { %>
+            <a href="?page=<%= pagination.currentPage + 1 %>" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Sau →</a>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%# ══════════════════════════ MODAL: ĐỔI THỨ TỰ ══════════════════════════ %>
+<div id="reorderModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+      <h3 class="text-base font-bold text-slate-900">Đổi số thứ tự chương</h3>
+      <button onclick="toggleModal('reorderModal')" class="text-slate-400 hover:text-slate-600">✕</button>
+    </div>
+    <div class="p-6 space-y-4">
+      <p class="text-sm text-slate-500">
+        Chương hiện tại: <strong id="reorderCurrentNum" class="text-slate-800"></strong>
+      </p>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Số chương mới</label>
+        <input type="number" id="reorderNewNum" min="1"
+          class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="toggleModal('reorderModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm">Hủy</button>
+        <button onclick="submitReorder()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium">Lưu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORY_ID = '<%= story._id %>';
+  let reorderChapterId = null;
+
+  function toggleModal(id) {
+    document.getElementById(id)?.classList.toggle('hidden');
+  }
+
+  function openReorderModal(chapterId, currentNum) {
+    reorderChapterId = chapterId;
+    document.getElementById('reorderCurrentNum').textContent = currentNum;
+    document.getElementById('reorderNewNum').value = currentNum;
+    toggleModal('reorderModal');
+  }
+
+  async function submitReorder() {
+    const newNum = parseInt(document.getElementById('reorderNewNum').value);
+    if (!newNum || newNum < 1) return alert('Số chương không hợp lệ!');
+
+    try {
+      const res = await fetch(`/stories/${STORY_ID}/chapters/${reorderChapterId}/reorder`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newChapterNumber: newNum }),
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        toggleModal('reorderModal');
+        window.location.reload();
+      } else {
+        alert('Lỗi: ' + result.message);
+      }
+    } catch (err) {
+      alert('Lỗi kết nối!');
+    }
+  }
+
+  async function deleteChapter(chapterId, chapterNum) {
+    if (!confirm(`Xóa chương ${chapterNum}? Hành động này không thể hoàn tác!`)) return;
+
+    try {
+      const res = await fetch(`/stories/${STORY_ID}/chapters/${chapterId}`, {
+        method: 'DELETE',
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        document.getElementById(`chapter-row-${chapterId}`)?.remove();
+      } else {
+        alert('Xóa thất bại: ' + result.message);
+      }
+    } catch (err) {
+      alert('Lỗi kết nối!');
+    }
+  }
+</script>

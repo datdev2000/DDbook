@@ -1,0 +1,106 @@
+<%# views/admin/chapters/form.ejs — dùng cho cả Create và Edit %>
+<div class="space-y-6 max-w-4xl mx-auto">
+
+  <%# ── Breadcrumb ── %>
+  <div class="flex items-center gap-2 text-sm text-slate-400">
+    <a href="/stories" class="hover:text-slate-600 transition">Truyện</a>
+    <span>/</span>
+    <a href="/stories/<%= story._id %>/chapters" class="hover:text-slate-600 transition"><%= story.title %></a>
+    <span>/</span>
+    <span class="text-slate-600"><%= mode === 'edit' ? `Sửa Chương ${chapter.chapterNumber}` : 'Thêm chương mới' %></span>
+  </div>
+
+  <form
+    action="/stories/<%= story._id %>/chapters<%= mode === 'edit' ? `/${chapter._id}?_method=PUT` : '' %>"
+    method="POST"
+    class="space-y-6"
+  >
+
+    <%# ── Thông tin cơ bản ── %>
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+      <h2 class="text-base font-semibold text-slate-800 border-b border-slate-100 pb-3">Thông tin chương</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Số chương *</label>
+          <input type="number" name="chapterNumber" min="1" required
+            value="<%= mode === 'edit' ? chapter.chapterNumber : nextNumber %>"
+            <%= mode === 'edit' ? 'readonly class="w-full px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm cursor-not-allowed text-slate-400"' : 'class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition text-sm"' %>
+          >
+          <% if (mode === 'edit') { %>
+            <p class="text-xs text-slate-400 mt-1">Dùng chức năng "Đổi thứ tự" để thay đổi số chương.</p>
+          <% } %>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Tiêu đề chương</label>
+          <input type="text" name="title"
+            value="<%= mode === 'edit' ? chapter.title : '' %>"
+            placeholder="Ví dụ: Chương 1: Khởi Đầu"
+            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+          <p class="text-xs text-slate-400 mt-1">Để trống sẽ tự đặt là "Chương N".</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input type="checkbox" name="isVipOnly"
+            <%= (mode === 'edit' && chapter.isVipOnly) ? 'checked' : '' %>
+            class="w-4 h-4 text-amber-500 rounded">
+          <span>Chương VIP (yêu cầu tài khoản VIP để đọc)</span>
+        </label>
+      </div>
+    </div>
+
+    <%# ── Nội dung ── %>
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-base font-semibold text-slate-800">Nội dung chương *</h2>
+        <span id="wordCountDisplay" class="text-xs text-slate-400 font-mono"></span>
+      </div>
+      <textarea
+        name="content"
+        id="contentArea"
+        rows="30"
+        required
+        placeholder="Dán nội dung chương vào đây..."
+        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition text-sm font-mono leading-relaxed resize-y"
+      ><%= mode === 'edit' ? chapter.content : '' %></textarea>
+    </div>
+
+    <%# ── Source URL (crawler) ── %>
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+      <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">URL nguồn (nếu crawl)</label>
+      <input type="url" name="sourceUrl"
+        value="<%= mode === 'edit' ? chapter.sourceUrl : '' %>"
+        placeholder="https://..."
+        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400 focus:bg-white transition text-sm">
+    </div>
+
+    <%# ── Actions ── %>
+    <div class="flex justify-end gap-3 pb-6">
+      <a href="/stories/<%= story._id %>/chapters"
+        class="px-5 py-2.5 text-slate-600 hover:bg-slate-100 font-medium rounded-xl transition text-sm">
+        Hủy bỏ
+      </a>
+      <button type="submit"
+        class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl transition text-sm shadow-sm">
+        <%= mode === 'edit' ? 'Lưu thay đổi' : 'Đăng chương' %>
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  // Đếm từ realtime
+  const contentArea = document.getElementById('contentArea');
+  const wordDisplay = document.getElementById('wordCountDisplay');
+
+  function updateWordCount() {
+    const words = contentArea.value.trim().split(/\s+/).filter(Boolean).length;
+    wordDisplay.textContent = words.toLocaleString('vi-VN') + ' từ';
+  }
+
+  contentArea.addEventListener('input', updateWordCount);
+  updateWordCount(); // Khởi tạo khi load (chế độ Edit)
+</script>

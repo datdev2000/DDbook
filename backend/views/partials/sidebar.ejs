@@ -1,0 +1,54 @@
+<aside id="sidebar" class="w-64 bg-[#4a3b32] text-[#fbf9f4] transition-all duration-300 flex flex-col justify-between border-r border-[#3a2e26] h-screen shrink-0">
+    <div>
+        <div class="h-16 flex items-center justify-between px-4 border-b border-[#3a2e26]">
+            <a href="/admin/dashboard" class="sidebar-text text-xl font-bold tracking-wider text-white flex items-center gap-2">
+                <span class="text-[#10b981]">DD</span>book <span class="text-xs bg-[#10b981] px-1.5 py-0.5 rounded text-white font-mono">CMS</span>
+            </a>
+            <button onclick="toggleSidebar()" class="p-1.5 rounded hover:bg-[#5c4a3e] text-amber-100/70 hover:text-white">
+                📜
+            </button>
+        </div>
+
+        <nav class="mt-6 px-3 space-y-1">
+            <% 
+            const menuItems = [
+                { name: 'Trang Tổng Quan', href: '/', icon: '📊' },
+                { name: 'Quản Lý Truyện', href: '/stories', icon: '📚' },
+                { name: 'Biên Tập Chương', href: '/chapters', icon: '📝' },
+                { name: 'Cấu Hình Công Cụ Cào', href: '/crawler', icon: '🕷️' },
+                { name: 'Quản Lý Thành Viên', href: '/users', icon: '👥' },
+                { name: 'Kiểm Duyệt Bình Luận', href: '/comments', icon: '💬' },
+            ];
+            
+            menuItems.forEach(item => { 
+                const isActive = (path === item.href);
+            %>
+                <a href="<%= item.href %>" class="flex items-center space-x-3 px-4 py-3 rounded-lg transition-all font-medium <%= isActive ? 'bg-[#10b981] text-white shadow-md' : 'text-amber-100/80 hover:bg-[#5c4a3e] hover:text-white' %>">
+                    <span class="text-lg"><%= item.icon %></span>
+                    <span class="sidebar-text truncate"><%= item.name %></span>
+                </a>
+            <% }); %>
+        </nav>
+    </div>
+
+    <div class="p-4 border-t border-[#3a2e26]">
+        <a href="/" class="flex items-center space-x-3 px-4 py-2 text-sm text-amber-200/60 hover:text-red-300 transition">
+            <span>🚪</span>
+            <span class="sidebar-text">Về Trang Chủ</span>
+        </a>
+    </div>
+</aside>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const texts = document.querySelectorAll('.sidebar-text');
+        if (sidebar.classList.contains('w-64')) {
+            sidebar.classList.replace('w-64', 'w-20');
+            texts.forEach(t => t.classList.add('hidden'));
+        } else {
+            sidebar.classList.replace('w-20', 'w-64');
+            texts.forEach(t => t.classList.remove('hidden'));
+        }
+    }
+</script>

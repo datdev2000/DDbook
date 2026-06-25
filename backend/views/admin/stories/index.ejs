@@ -1,0 +1,396 @@
+<%# views/stories/index.ejs %>
+  <div class="space-y-6">
+
+    <%# ── Header ── %>
+      <div
+        class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Quản Lý Truyện</h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Tổng cộng <span class="font-semibold text-slate-700">
+              <%= pagination.totalStories %>
+            </span> bộ truyện.
+          </p>
+        </div>
+        <button onclick="toggleModal('addStoryModal')"
+          class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl transition shadow-sm flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Thêm Truyện
+        </button>
+      </div>
+
+      <%# ── Bộ lọc & Tìm kiếm ── %>
+        <form method="GET" action="/stories"
+          class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap gap-3 items-end">
+          <div class="flex-1 min-w-[200px]">
+            <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-1">Tìm kiếm</label>
+            <input type="text" name="search" value="<%= search %>" placeholder="Tên truyện, tác giả..."
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-1">Trạng thái</label>
+            <select name="status"
+              class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+              <option value="">Tất cả</option>
+              <option value="Đang ra" <%=statusFilter==='Đang ra' ? 'selected' : '' %>>Đang ra</option>
+              <option value="Full" <%=statusFilter==='Full' ? 'selected' : '' %>>Full</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-1">VIP</label>
+            <select name="isVip"
+              class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+              <option value="">Tất cả</option>
+              <option value="true" <%=isVipFilter==='true' ? 'selected' : '' %>>VIP</option>
+              <option value="false" <%=isVipFilter==='false' ? 'selected' : '' %>>Miễn phí</option>
+            </select>
+          </div>
+          <button type="submit"
+            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-xl transition">
+            Lọc
+          </button>
+          <a href="/stories"
+            class="px-4 py-2 text-slate-600 hover:bg-slate-100 text-sm font-medium rounded-xl transition">
+            Xóa bộ lọc
+          </a>
+        </form>
+
+        <%# ── Bảng dữ liệu ── %>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr
+                    class="bg-slate-50 border-b border-slate-100 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                    <th class="p-4 pl-6">Tên truyện</th>
+                    <th class="p-4">Tác giả</th>
+                    <th class="p-4">Thể loại</th>
+                    <th class="p-4 text-center">Chương</th>
+                    <th class="p-4">Trạng thái</th>
+                    <th class="p-4 text-center">Lượt xem</th>
+                    <th class="p-4 pr-6 text-right">Hành động</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                  <% if (stories && stories.length> 0) { %>
+                    <% stories.forEach(story=> { %>
+                      <tr id="story-row-<%= story._id %>" class="hover:bg-slate-50/80 transition"
+                        data-id="<%= story._id %>" data-title="<%= story.title %>" data-author="<%= story.author %>"
+                        data-category="<%= story.category %>" data-status="<%= story.status %>"
+                        data-isvip="<%= story.isVip %>">
+
+                        <td class="p-4 pl-6">
+                          <div class="font-medium text-slate-900 td-title">
+                            <%= story.title %>
+                          </div>
+                          <% if (story.isVip) { %>
+                            <span class="text-xs text-amber-600 font-semibold">VIP</span>
+                            <% } %>
+                        </td>
+                        <td class="p-4 text-slate-600 td-author">
+                          <%= story.author %>
+                        </td>
+                        <td class="p-4">
+                          <span
+                            class="px-2.5 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-md span-category">
+                            <%= story.category %>
+                          </span>
+                        </td>
+                        <td class="p-4 text-center font-mono text-slate-600">
+                          <%= story.chapters %>
+                        </td>
+                        <td class="p-4 td-status">
+                          <% if (story.status==='Full' ) { %>
+                            <span
+                              class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-full border border-emerald-200">Full</span>
+                            <% } else { %>
+                              <span
+                                class="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-full border border-amber-200">Đang
+                                ra</span>
+                              <% } %>
+                        </td>
+                        <td class="p-4 text-center font-mono text-slate-500">
+                          <%= story.views.toLocaleString('vi-VN') %>
+                        </td>
+                        <td class="p-4 pr-6 text-right space-x-3">
+                          <a href="/stories/<%= story._id %>/chapters"
+                            class="text-slate-500 hover:text-slate-800 font-medium transition text-xs">Chương</a>
+                          <button onclick="openEditModal('<%= story._id %>')"
+                            class="text-blue-600 hover:text-blue-800 font-medium transition">Sửa</button>
+                          <button onclick="deleteStory('<%= story._id %>')"
+                            class="text-rose-600 hover:text-rose-800 font-medium transition">Xóa</button>
+                        </td>
+                      </tr>
+                      <% }) %>
+                        <% } else { %>
+                          <tr>
+                            <td colspan="7" class="p-12 text-center text-slate-400">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mx-auto mb-3 text-slate-300"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                              </svg>
+                              Chưa có bộ truyện nào. <button onclick="toggleModal('addStoryModal')"
+                                class="text-emerald-600 underline">Thêm ngay?</button>
+                            </td>
+                          </tr>
+                          <% } %>
+                </tbody>
+              </table>
+            </div>
+
+            <%# ── Phân trang ── %>
+              <% if (pagination.totalPages> 1) { %>
+                <div
+                  class="px-6 py-4 border-t border-slate-100 flex items-center justify-between text-sm text-slate-600">
+                  <span>
+                    Trang <strong>
+                      <%= pagination.currentPage %>
+                    </strong> / <%= pagination.totalPages %>
+                  </span>
+                  <div class="flex gap-2">
+                    <% if (pagination.currentPage> 1) { %>
+                      <a href="?page=<%= pagination.currentPage - 1 %>&search=<%= search %>&status=<%= statusFilter %>&isVip=<%= isVipFilter %>"
+                        class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg transition">← Trước</a>
+                      <% } %>
+                        <% if (pagination.currentPage < pagination.totalPages) { %>
+                          <a href="?page=<%= pagination.currentPage + 1 %>&search=<%= search %>&status=<%= statusFilter %>&isVip=<%= isVipFilter %>"
+                            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Sau →</a>
+                          <% } %>
+                  </div>
+                </div>
+                <% } %>
+          </div>
+  </div>
+
+  <%# ══════════════════════════ MODAL: THÊM TRUYỆN ══════════════════════════ %>
+    <div id="addStoryModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+          <h3 class="text-lg font-bold text-slate-900">Thêm truyện mới</h3>
+          <button onclick="toggleModal('addStoryModal')" class="text-slate-400 hover:text-slate-600 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <form action="/stories" method="POST" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Tên bộ truyện *</label>
+            <input type="text" name="title" required placeholder="Ví dụ: Tiên Nghịch"
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Tác giả *</label>
+              <input type="text" name="author" required placeholder="Nhị Căn"
+                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Thể loại *</label>
+              <select name="category"
+                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+                <option value="Tiên Hiệp">Tiên Hiệp</option>
+                <option value="Kiếm Hiệp">Kiếm Hiệp</option>
+                <option value="Ngôn Tình">Ngôn Tình</option>
+                <option value="Đô Thị">Đô Thị</option>
+                <option value="Dị Giới">Dị Giới</option>
+                <option value="Huyền Huyễn">Huyền Huyễn</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Mô tả</label>
+            <textarea name="description" rows="3" placeholder="Nội dung giới thiệu..."
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition text-sm resize-none"></textarea>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Trạng thái</label>
+              <div class="flex gap-4">
+                <label class="inline-flex items-center text-sm text-slate-700 cursor-pointer">
+                  <input type="radio" name="status" value="Đang ra" checked class="w-4 h-4 text-emerald-600">
+                  <span class="ml-1.5">Đang ra</span>
+                </label>
+                <label class="inline-flex items-center text-sm text-slate-700 cursor-pointer">
+                  <input type="radio" name="status" value="Full" class="w-4 h-4 text-emerald-600">
+                  <span class="ml-1.5">Full</span>
+                </label>
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer mt-5">
+              <input type="checkbox" name="isVip" class="w-4 h-4 text-amber-500 rounded">
+              <span>Truyện VIP</span>
+            </label>
+          </div>
+          <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+            <button type="button" onclick="toggleModal('addStoryModal')"
+              class="px-4 py-2 text-slate-600 hover:bg-slate-100 font-medium rounded-xl transition text-sm">Hủy</button>
+            <button type="submit"
+              class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl transition text-sm shadow-sm">Lưu
+              truyện</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <%# ══════════════════════════ MODAL: SỬA TRUYỆN ══════════════════════════ %>
+      <div id="editStoryModal"
+        class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+            <h3 class="text-lg font-bold text-slate-900">Cập nhật thông tin truyện</h3>
+            <button onclick="toggleModal('editStoryModal')" class="text-slate-400 hover:text-slate-600 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <form id="editStoryForm" class="p-6 space-y-4">
+            <input type="hidden" id="editStoryId">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Tên bộ truyện
+                *</label>
+              <input type="text" id="editTitle" required
+                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Tác giả *</label>
+                <input type="text" id="editAuthor" required
+                  class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Thể loại</label>
+                <select id="editCategory"
+                  class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition text-sm">
+                  <option value="Tiên Hiệp">Tiên Hiệp</option>
+                  <option value="Kiếm Hiệp">Kiếm Hiệp</option>
+                  <option value="Ngôn Tình">Ngôn Tình</option>
+                  <option value="Đô Thị">Đô Thị</option>
+                  <option value="Dị Giới">Dị Giới</option>
+                  <option value="Huyền Huyễn">Huyền Huyễn</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">Trạng thái</label>
+                <div class="flex gap-4">
+                  <label class="inline-flex items-center text-sm text-slate-700 cursor-pointer">
+                    <input type="radio" name="editStatus" value="Đang ra" id="editStatusOngoing"
+                      class="w-4 h-4 text-blue-600">
+                    <span class="ml-1.5">Đang ra</span>
+                  </label>
+                  <label class="inline-flex items-center text-sm text-slate-700 cursor-pointer">
+                    <input type="radio" name="editStatus" value="Full" id="editStatusFull"
+                      class="w-4 h-4 text-blue-600">
+                    <span class="ml-1.5">Full</span>
+                  </label>
+                </div>
+              </div>
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer mt-5">
+                <input type="checkbox" id="editIsVip" class="w-4 h-4 text-amber-500 rounded">
+                <span>Truyện VIP</span>
+              </label>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+              <button type="button" onclick="toggleModal('editStoryModal')"
+                class="px-4 py-2 text-slate-600 hover:bg-slate-100 font-medium rounded-xl transition text-sm">Hủy</button>
+              <button type="submit"
+                class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition text-sm shadow-sm">Cập
+                nhật</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <script>
+        function toggleModal(id) {
+          document.getElementById(id)?.classList.toggle('hidden');
+        }
+
+        function openEditModal(storyId) {
+          const row = document.getElementById(`story-row-${storyId}`);
+          if (!row) return;
+
+          document.getElementById('editStoryId').value = row.dataset.id;
+          document.getElementById('editTitle').value = row.dataset.title;
+          document.getElementById('editAuthor').value = row.dataset.author;
+          document.getElementById('editCategory').value = row.dataset.category;
+          document.getElementById('editIsVip').checked = row.dataset.isvip === 'true';
+
+          const status = row.dataset.status;
+          document.getElementById('editStatusFull').checked = status === 'Full';
+          document.getElementById('editStatusOngoing').checked = status !== 'Full';
+
+          toggleModal('editStoryModal');
+        }
+
+        // ── Submit Sửa (AJAX PUT) ──
+        document.getElementById('editStoryForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const id = document.getElementById('editStoryId').value;
+          const title = document.getElementById('editTitle').value;
+          const author = document.getElementById('editAuthor').value;
+          const category = document.getElementById('editCategory').value;
+          const status = document.querySelector('input[name="editStatus"]:checked').value;
+          const isVip = document.getElementById('editIsVip').checked;
+
+          try {
+            const res = await fetch(`/stories/${id}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ title, author, category, status, isVip }),
+            });
+            const result = await res.json();
+
+            if (result.success) {
+              // Cập nhật UI ngay không cần reload
+              const row = document.getElementById(`story-row-${id}`);
+              row.querySelector('.td-title').textContent = title;
+              row.querySelector('.td-author').textContent = author;
+              row.querySelector('.span-category').textContent = category;
+              row.querySelector('.td-status').innerHTML = status === 'Full'
+                ? '<span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-full border border-emerald-200">Full</span>'
+                : '<span class="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-full border border-amber-200">Đang ra</span>';
+              row.dataset.title = title;
+              row.dataset.author = author;
+              row.dataset.category = category;
+              row.dataset.status = status;
+              row.dataset.isvip = isVip;
+
+              toggleModal('editStoryModal');
+            } else {
+              alert('Lỗi: ' + result.message);
+            }
+          } catch (err) {
+            alert('Lỗi kết nối máy chủ!');
+            console.error(err);
+          }
+        });
+
+        // ── Xóa truyện (AJAX DELETE) ──
+        async function deleteStory(storyId) {
+          if (!confirm('Xóa truyện này và toàn bộ chương? Hành động không thể hoàn tác!')) return;
+
+          try {
+            const res = await fetch(`/stories/${storyId}`, { method: 'DELETE' });
+            const result = await res.json();
+
+            if (result.success) {
+              document.getElementById(`story-row-${storyId}`)?.remove();
+            } else {
+              alert('Xóa thất bại: ' + result.message);
+            }
+          } catch (err) {
+            alert('Lỗi kết nối máy chủ!');
+            console.error(err);
+          }
+        }
+      </script>
